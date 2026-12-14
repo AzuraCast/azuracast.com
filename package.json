@@ -15,7 +15,7 @@
         "cleanup-and-test": "biome check --write"
     },
     "dependencies": {
-        "@astrojs/markdown-remark": "^7.3.3",
+        "@astrojs/markdown-remark": "^7.4.0",
         "@astrojs/starlight": "^0.43",
         "@popperjs/core": "^2.11.8",
         "@types/swagger-ui-dist": "^3.30.6",
