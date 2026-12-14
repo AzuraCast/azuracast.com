@@ -97,7 +97,9 @@ Because it's a playlist, you decide when it gets its turn:
 While a Request Queue playlist can play, it handles all requests and the general request queue waits. That's the case:
 
 - on its own, while it's within its schedule (or always, without a schedule)
+	- Except during scheduled times with [Play Only via Playlist Groups](/docs/user-guide/playlists/groups/#playing-only-through-groups), when it only handles requests through its groups
 - in a group, while the group, and every group above it, is enabled and within its own schedule
+	- If the Request Queue playlist has a schedule of its own, it also has to be within it
 
 If the group only plays **Once per x Songs**, **Once per x Minutes** or **Once per Hour**, requests wait for the group's next turn, so the group sets the pace.
 
@@ -117,7 +119,7 @@ With **Only play requests via Request Queue playlists** turned on, the general r
 
 | Tool | Where | Effect |
 | --- | --- | --- |
-| **Block Request Queue While Active** | Schedule item of any playlist except Request Queue playlists | Pauses the general request queue while that scheduled time is active. Listeners can still send requests, which play afterwards. Request Queue playlists aren't affected. |
+| **Block Request Queue While Active** | Schedule item of any playlist except Request Queue playlists | Pauses the general request queue while that scheduled time is active. Listeners can still send requests, which play afterwards. Request Queue playlists aren't affected. With **Play Only via Playlist Groups** on, it only pauses the queue while the playlist can play through a group. |
 | **Allowed Requests** | Member settings in the **Playlist Grouping** tab | Controls whether requests from the general queue can take a member's slot while its group is scheduled and playing. See below. |
 | **Only play requests via Request Queue playlists** | Station settings | Turns off the general request queue. |
 
@@ -136,6 +138,8 @@ While a playlist group with a schedule is within its scheduled time, a request f
 	- Requests wait until a member that allows them is next
 
 On a Request Queue playlist, or on a group that contains one, **None** also stops that Request Queue playlist from playing requests while the group holding the setting can play.
+
+During a scheduled time with **Play Only via Playlist Groups**, a nested group doesn't count as a scheduled group on its own. Its **Allowed Requests** settings then only apply while a scheduled group above it can play it.
 
 Groups without a schedule don't restrict the general request queue this way. To give requests a fixed place in an unscheduled clock, add a Request Queue playlist to it, as in the [request slot example](/docs/user-guide/playlists/group-examples/#a-request-slot-in-the-clock).
 
@@ -168,7 +172,7 @@ Both lists show when a track was requested and played, and the requester's IP ad
 <details>
 <summary>Requests play right away instead of at their slot</summary>
 
-The general request queue plays requests as soon as they're ready. It only waits while a Request Queue playlist can play. If that playlist's group is disabled or outside its schedule, the general queue takes over again. Turn on **Only play requests via Request Queue playlists** if requests should never play outside a Request Queue playlist.
+The general request queue plays requests as soon as they're ready. It only waits while a Request Queue playlist can play. If that playlist's group is disabled or outside its schedule, the general queue takes over again. During a scheduled time with **Play Only via Playlist Groups**, the Request Queue playlist doesn't play on its own, so the general queue also takes over while no group can play it. Turn on **Only play requests via Request Queue playlists** if requests should never play outside a Request Queue playlist.
 
 </details>
 

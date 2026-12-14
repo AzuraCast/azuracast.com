@@ -200,11 +200,25 @@ When a member is skipped, the group moves on to its next member in the same turn
 - A member **with its own schedule** also plays on its own during its scheduled times, except while its group takes over
   - The group takes over whenever it, and every group above it, is enabled and within its scheduled times
   - If the group is disabled, the member plays on its own during all of its scheduled times
+  - Scheduled times with **Play Only via Playlist Groups** never let it play on its own, see [below](#playing-only-through-groups)
 - An enabled group without a schedule counts as always playing
   - Members of an unscheduled group therefore never play on their own
 :::
 
 The **Schedule View** tab marks scheduled times in which a member plays through its group instead of on its own.
+
+### Playing only through groups
+
+During its scheduled times, a member with its own schedule plays on its own whenever its group isn't playing. For example, a group is scheduled from 10:00 to 12:00, and one of its members from 08:00 to 20:00. The member plays through the group from 10:00 to 12:00, and on its own from 08:00 to 10:00 and from 12:00 to 20:00.
+
+To prevent this, turn on **Play Only via Playlist Groups** for the member's scheduled times. In the example, the member then only plays through the group, from 10:00 to 12:00.
+
+- The member then also doesn't play on its own while its group is disabled
+- Outside of these scheduled times, the group skips the member
+- If all of a member's scheduled times have this option, it never plays on its own, like a member without a schedule
+- These scheduled times aren't shown in the **Schedule View**
+
+The option is only shown on the **Schedule** tab of a playlist that's already in a group. It has no effect on playlists that aren't in a group.
 
 ## Avoiding repeats in groups
 
