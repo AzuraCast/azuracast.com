@@ -204,9 +204,12 @@ The show playlists have **Avoid Duplicate Artists/Titles** turned off, so they k
 
 **Variations**
 
-- To play only one episode per night, give Story Time the same schedule as Night Show and turn on **Only play one track at scheduled time** on its **Advanced** tab. Story Time then plays in the first cycle of every night, and the group skips its slot for the rest of the night.
+- To play only one episode per night, give Story Time the same scheduled time as Night Show and turn on **Play Only via Playlist Groups** for it. Then turn on **Only play one track at scheduled time** on Story Time's **Advanced** tab.
+  - Story Time then plays only in the first cycle of every night, and for the rest of the night, the group skips its slot.
+  - **Play Only via Playlist Groups** makes sure that Story Time never plays on its own, for example while Night Show is disabled.
 
 <LinkButton href={exampleDownload('nightly-show')} download="nightly-show.json" variant="secondary" icon="download">Download nightly-show.json</LinkButton>
+<LinkButton href={exampleDownload('nightly-show-one-episode')} download="nightly-show-one-episode.json" variant="secondary" icon="download">Download nightly-show-one-episode.json</LinkButton>
 
 ## A request slot in the clock
 

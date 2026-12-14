@@ -33,6 +33,7 @@ Before you go through the questions below, look at **Broadcasting › Upcoming S
   - See [where the next song comes from](/docs/user-guide/playlists/autodj-logic/#where-the-next-song-comes-from)
 - **Is it a member of a playlist group?**
   - Without its own schedule, it only plays through its group
+  - The same applies during scheduled times with **Play Only via Playlist Groups**
   - Check that the group is enabled and within its scheduled times
   - See [playing on their own vs. through a group](/docs/user-guide/playlists/groups/#playing-on-their-own-vs-through-a-group)
 - **Is it a Remote URL playlist for a stream?**
@@ -48,6 +49,8 @@ Before you go through the questions below, look at **Broadcasting › Upcoming S
 <summary>A playlist plays on its own although it's in a group, or never plays on its own</summary>
 
 A playlist in a group only plays on its own if it has its own schedule, and only while its group isn't taking over. The group takes over whenever it, and every group above it, is enabled and within its scheduled times. An enabled group without a schedule always takes over.
+
+Scheduled times with **Play Only via Playlist Groups** never let a member play on its own. Turn it on for every scheduled time of a member that should only play through its groups. See [playing only through groups](/docs/user-guide/playlists/groups/#playing-only-through-groups).
 
 The **Schedule View** marks scheduled times in which a member plays through its group. See [playing on their own vs. through a group](/docs/user-guide/playlists/groups/#playing-on-their-own-vs-through-a-group).
 

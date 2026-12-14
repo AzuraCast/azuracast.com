@@ -71,9 +71,10 @@ You can turn these options on separately for each scheduled time:
 | Option | Available for | What it does |
 | --- | --- | --- |
 | **Loop Once** | All playlists except Request Queue playlists | When the scheduled time begins, the playlist starts a new cycle. It plays every song once, then stops until its next scheduled time. |
-| **Block Request Queue While Active** | All playlists except Request Queue playlists | Pauses the general request queue during this scheduled time. Listeners can still send requests, which will be played later. Request Queue playlists aren't blocked by this. See [Song Requests](/docs/user-guide/song-requests/#limiting-when-requests-play). |
+| **Block Request Queue While Active** | All playlists except Request Queue playlists | Pauses the general request queue during this scheduled time. Listeners can still send requests, which will be played later. Request Queue playlists aren't blocked by this. With **Play Only via Playlist Groups** on, it only pauses the queue while the playlist can play through a group. See [Song Requests](/docs/user-guide/song-requests/#limiting-when-requests-play). |
 | **Reset Queue at Schedule Start** | Song-based playlists and groups | When the scheduled time begins, the playlist starts again from the beginning of its cycle, instead of continuing where it stopped last time. |
 | **Also Reset Nested Playlists** | Groups, with **Reset Queue at Schedule Start** on | Also restarts every member playlist and nested group. See [restarting a group](/docs/user-guide/playlists/groups/#restarting-a-group-at-the-start-of-its-schedule). |
+| **Play Only via Playlist Groups** | Members of playlist groups | During this scheduled time, the playlist only plays through its groups and never on its own. The scheduled time still limits when its groups can play it. The option is only shown when you edit a playlist that's already in a group. See [playing only through groups](/docs/user-guide/playlists/groups/#playing-only-through-groups). |
 
 ## Exact start times
 
@@ -98,11 +99,15 @@ The **Schedule View** tab on the **Playlists** page shows all scheduled playlist
 
 For a playlist that's a member of a group, an entry can show the note that the playlist "plays as part of that group here". The group's schedule covers that time, so the playlist plays through the group and not on its own. See [playing on their own vs. through a group](/docs/user-guide/playlists/groups/#playing-on-their-own-vs-through-a-group).
 
+Scheduled times with **Play Only via Playlist Groups** aren't shown in the **Schedule View** or in the station's public schedule, because the playlist never plays on its own during them.
+
 ## Schedules and playlist groups
 
 - A group's schedule decides when the whole group may play
 - A member's own schedule still applies inside the group
   - Outside its scheduled times, the group skips it and moves on to the next member
+- A member with its own schedule also plays on its own during its scheduled times
+  - Except while its group takes over, or during scheduled times with **Play Only via Playlist Groups**
 - A member without its own schedule only plays through its group
 
 For all the rules, see [Playlist Groups](/docs/user-guide/playlists/groups/#playing-on-their-own-vs-through-a-group).
