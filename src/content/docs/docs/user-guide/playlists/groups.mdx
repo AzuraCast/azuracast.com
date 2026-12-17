@@ -162,7 +162,7 @@ Each member in **Playlist Contents** has settings that only apply to its slot in
 | **Consecutive Plays** | All members | How many tracks the member plays in a row before the group moves on to the next member. `0` & `1` both mean one track. |
 | **Play fully before advancing** | Song-based members with **Sequential** or **Shuffled** order | The member keeps its slot until it has played every one of its tracks once. Overrides the **Consecutive Plays** setting. |
 | **Play all available requests before advancing** | Request queue members | The member keeps its slot until no listener requests are pending. |
-| **Allowed Requests** | All members | Whether listener requests can take this member's slot: **Any (Default)**, **Playlist Media Only** or **None**. This only has an effect in scheduled groups and in the groups nested inside them, while they're within their scheduled time. See [Song Requests](/docs/user-guide/song-requests/). |
+| **Allowed Requests** | All members | Which listener requests can take this member's slot: **Any (Default)**, **Playlist Media Only** or **None**. It only applies while this group, or a group it's nested in, is within its scheduled time. Listeners can then only request tracks that one of the members accepts. See [Song Requests](/docs/user-guide/song-requests/#allowed-requests-in-scheduled-groups). |
 | **Exempt from nested reset** | Song-based and group members | Keeps this member's position when the group restarts all its nested playlists. See [restarting a group](#restarting-a-group-at-the-start-of-its-schedule). |
 
 ## Playing a cycle as one block

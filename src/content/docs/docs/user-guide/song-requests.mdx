@@ -40,7 +40,41 @@ Some stream licensing providers have specific rules for song requests. Check you
 
 ## What listeners can request
 
-Listeners can request any track that's on at least one **enabled**, **song-based** playlist that has **Allow Requests from This Playlist** turned on. This setting is on by default for new song-based playlists. Playlist groups and Request Queue playlists don't have it, so set it on the song-based playlists inside them.
+Listeners can request any track that's on at least one playlist that offers requests right now. A playlist offers requests while it:
+
+- is **enabled** and **song-based**
+- has **Allow Requests from This Playlist** turned on
+	- This setting is on by default for new song-based playlists
+	- Playlist groups and Request Queue playlists don't have it, so set it on the song-based playlists inside them
+- can play:
+	- outside of playlist groups, within its schedule, or always without a schedule
+	- in a playlist group, on its own or through one of its groups, see [Playing on their own vs. through a group](/docs/user-guide/playlists/groups/#playing-on-their-own-vs-through-a-group)
+		- Through a group, while the group is enabled and within its schedule
+			- This also applies to every group it's nested in
+			- Groups without a schedule only need to be enabled
+		- If the playlist has a schedule of its own, it also has to be within it
+- isn't blocked by **Allowed Requests**:
+	- In a scheduled group, a member set to **None** doesn't offer requests while the group is within its schedule
+		- The same applies to members of groups nested inside the scheduled group
+		- If the member is a group that can play, this applies to every playlist inside it
+	- This also applies while another group could play the playlist at the same time
+		- Otherwise listeners could request the playlist's tracks through the other group, even though its slot in the scheduled group is set to **None**
+	- See [Allowed Requests in scheduled groups](#allowed-requests-in-scheduled-groups)
+- is accepted by every scheduled group that's playing:
+	- While a **General Rotation** group with a schedule plays on its own, the general request queue only plays requests that one of its members accepts
+		- This also applies to playlists outside the group, like your general rotation
+		- In a **Random** group, every member has to accept the playlist
+		- If several such groups play at the same time, each of them has to accept the playlist
+	- A member's **Allowed Requests** setting decides which requests it accepts
+		- **Any** accepts requests for any track
+		- **Playlist Media Only** only accepts requests for the member's own tracks
+		- If none of the group's members is set to **Any**, only its members with **Playlist Media Only** offer requests
+
+While a [Request Queue playlist](#request-queue-playlists) can play requests, or with **Only play requests via Request Queue playlists** turned on, playlist groups, **Allowed Requests** and **Block Request Queue While Active** don't limit what listeners can request. A Request Queue playlist plays requests for any track. A playlist's own schedule still applies.
+
+Listeners can't send requests while no request can play at all, for example during a scheduled time with **Block Request Queue While Active**.
+
+The list of requestable tracks is updated once a minute. While no playlist offers requests, listeners see the message "This station does not currently accept requests." instead of the list.
 
 :::tip[Requestable tracks that don't play in your rotation]
 To make tracks requestable without the AutoDJ playing them on its own, add them to a playlist of type **Advanced** with **Allow Requests from This Playlist** turned on. The AutoDJ never picks tracks from Advanced playlists by itself.
@@ -49,11 +83,12 @@ To make tracks requestable without the AutoDJ playing them on its own, add them 
 ## How listeners send requests
 
 - **Public player:**
-	- The station's public player shows a **Request Song** button. It opens a searchable list of every track that can be requested.
+	- The station's public player shows a **Request Song** button
+	- It opens a searchable list of every track that can be requested right now
 - **Your website:**
-	- On the station's **Overview** page, click **Embed Widgets** in the **Public Pages** panel and choose **Requests** to get the embed code for a request page.
+	- On the station's **Overview** page, click **Embed Widgets** in the **Public Pages** panel and choose **Requests** to get the embed code for a request page
 - **Apps and integrations:**
-	- Requests can also be sent through the [AzuraCast API](/docs/developers/apis/).
+	- Requests can also be sent through the [AzuraCast API](/docs/developers/apis/)
 
 ![The Request a Song dialog of the public player. It lists requestable songs, such as Current Song 1 by Current Artist 1, each with a Request button, plus a search field.](../images/song-requests/request-dialog.webp)
 
@@ -64,9 +99,10 @@ If a request can't be accepted, the listener sees one of these messages:
 | Message | Why |
 | --- | --- |
 | This track is not requestable. | The track isn't on an enabled playlist with **Allow Requests from This Playlist**. |
+| This track can't be requested right now. | None of the track's playlists offers requests right now, for example because none of them can play. See [What listeners can request](#what-listeners-can-request). |
 | This song was already requested and will play soon. | Someone already requested this track and the request hasn't played yet. |
 | This song or artist has been played too recently. Wait a while before requesting it again. | The song, or a song by the same artist, played within the **Request Last Played Threshold**. |
-| You have submitted a request too recently! Please wait X minutes before submitting another one. | The same listener sent a request within the **Request Minimum Delay**. |
+| You have submitted a request too recently! Please wait X minutes before submitting another one. | Someone with the same IP address sent a request within the **Request Minimum Delay**, on this station or another station on the same server. |
 | You are not permitted to submit requests. | The listener is blocked by the station's **Banned IP Addresses**, **Banned Countries** or **Banned User Agents**, or isn't listed in **Allowed IP Addresses**. These settings are on the **Broadcasting** tab of **Edit Station Settings**. |
 | Search engine crawlers are not permitted to use this feature. | The request came from a search engine or another bot. |
 
@@ -76,7 +112,7 @@ Requests are played either through the general request queue or through Request 
 
 ### The general request queue
 
-This is the default way that requests are played. Every time the AutoDJ picks the next song, it first looks for a pending request that has waited long enough. If it finds one, the request plays next, ahead of all playlists. Requests play in the order they were sent.
+This is the default way that requests are played. Every time the AutoDJ picks the next song, it first looks for a pending request that has waited long enough. If it finds one, the request plays next, ahead of all playlists. Requests play in the order they were sent. A request that a scheduled group doesn't allow yet waits without holding back the requests behind it, see [Allowed Requests in scheduled groups](#allowed-requests-in-scheduled-groups).
 
 The AutoDJ only uses the general request queue for songs it picks in advance. It never interrupts a song that's playing to play a request.
 
@@ -98,10 +134,13 @@ While a Request Queue playlist can play, it handles all requests and the general
 
 - on its own, while it's within its schedule (or always, without a schedule)
 	- Except during scheduled times with [Play Only via Playlist Groups](/docs/user-guide/playlists/groups/#playing-only-through-groups), when it only handles requests through its groups
-- in a group, while the group, and every group above it, is enabled and within its own schedule
+- in a group, while the group is enabled and within its schedule
+	- This also applies to every group it's nested in
 	- If the Request Queue playlist has a schedule of its own, it also has to be within it
 
 If the group only plays **Once per x Songs**, **Once per x Minutes** or **Once per Hour**, requests wait for the group's next turn, so the group sets the pace.
+
+A Request Queue playlist without a schedule takes turns with your unscheduled **General Rotation** playlists, on its own or through a General Rotation group without a schedule. While a scheduled General Rotation playlist plays, it [doesn't get its turn](/docs/user-guide/playlists/scheduling/#unscheduled-vs-scheduled-playlists). It still handles all requests, so they wait until the scheduled playlist ends. Listeners can't send new ones meanwhile, unless another Request Queue playlist can play them. To play requests during a scheduled show, add a Request Queue playlist to the show's playlist group, or give one a schedule of its own.
 
 A Request Queue playlist also respects your duplicate prevention. A request for a song, or an artist, that played too recently stays pending and plays later. If no pending request can play yet, the Request Queue playlist is skipped, the same as when no request is pending. In a playlist group, the group then moves on to its next member.
 
@@ -113,14 +152,14 @@ A Request Queue playlist also respects your duplicate prevention. A request for 
 
 ### Only playing requests through Request Queue playlists
 
-With **Only play requests via Request Queue playlists** turned on, the general request queue is off completely. Requests only play when a Request Queue playlist gets its turn. While no Request Queue playlist can play, requests wait.
+With **Only play requests via Request Queue playlists** turned on, the general request queue is off completely. Requests only play when a Request Queue playlist gets its turn. While no Request Queue playlist can play, requests wait. Listeners can still send them meanwhile, also for playlists whose groups aren't playing, see [What listeners can request](#what-listeners-can-request).
 
 ## Limiting when requests play
 
 | Tool | Where | Effect |
 | --- | --- | --- |
-| **Block Request Queue While Active** | Schedule item of any playlist except Request Queue playlists | Pauses the general request queue while that scheduled time is active. Listeners can still send requests, which play afterwards. Request Queue playlists aren't affected. With **Play Only via Playlist Groups** on, it only pauses the queue while the playlist can play through a group. |
-| **Allowed Requests** | Member settings in the **Playlist Grouping** tab | Controls whether requests from the general queue can take a member's slot while its group is scheduled and playing. See below. |
+| **Block Request Queue While Active** | Schedule item of any playlist except Request Queue playlists | Pauses the general request queue during that scheduled time, so listeners can only send requests if a Request Queue playlist can play them. With **Play Only via Playlist Groups** on, the pause only applies while one of the playlist's groups can play it. |
+| **Allowed Requests** | Member settings in the **Playlist Grouping** tab | Controls whether requests from the general queue can take a member's slot while its group is scheduled and playing. Listeners can only request tracks that fit one of the members meanwhile. See below. |
 | **Only play requests via Request Queue playlists** | Station settings | Turns off the general request queue. |
 
 ### Allowed Requests in scheduled groups
@@ -132,14 +171,19 @@ While a playlist group with a schedule is within its scheduled time, a request f
 	- If many requests are pending, one plays per cycle of the group
 	- In groups of type **Once per x Songs**, **Once per x Minutes** or **Once per Hour**, the member's slot still plays right after the request
 - **Playlist Media Only:**
-	- Only a request for a track from that member can take its place, other requests wait
+	- Only a request for a track from that member can take its place
 - **None:**
 	- No request can take the member's place
-	- Requests wait until a member that allows them is next
+	- The member doesn't offer requests while the group can play, so listeners can't request its tracks through it, see [What listeners can request](#what-listeners-can-request)
+	- If every member is set to **None**, the station doesn't accept requests while the group plays
 
-On a Request Queue playlist, or on a group that contains one, **None** also stops that Request Queue playlist from playing requests while the group holding the setting can play.
+Requests play in the order they were sent. A request that doesn't fit the next member is skipped until the group gets to a member that allows it. For example, if the next member is set to **Playlist Media Only**, a newer request for one of its tracks plays before an older request for another track.
 
-During a scheduled time with **Play Only via Playlist Groups**, a nested group doesn't count as a scheduled group on its own. Its **Allowed Requests** settings then only apply while a scheduled group above it can play it.
+A **Random** group has no next member, so a request has to fit every member that could play. A member that plays **Once per x Songs**, **Once per x Minutes** or **Once per Hour** only counts while it's due. If several scheduled groups play at the same time, a request has to fit the next member of each of them.
+
+On a Request Queue playlist, or on a group that contains one, **None** also stops that Request Queue playlist from playing requests while the group can play. The general request queue still waits for it, so no requests play then, and listeners can't send new ones. With **Only play requests via Request Queue playlists** turned on, this is all **None** does, and listeners can still send requests.
+
+During a scheduled time with **Play Only via Playlist Groups**, a nested group's **Allowed Requests** settings only apply while a scheduled group above it can play it.
 
 Groups without a schedule don't restrict the general request queue this way. To give requests a fixed place in an unscheduled clock, add a Request Queue playlist to it, as in the [request slot example](/docs/user-guide/playlists/group-examples/#a-request-slot-in-the-clock).
 
@@ -165,7 +209,38 @@ Both lists show when a track was requested and played, and the requester's IP ad
 	- Check that the group is enabled
 	- In a scheduled group, also check that the member's **Allowed Requests** isn't **None**
 - A schedule item with **Block Request Queue While Active** pauses the general request queue while it's active
+- A Request Queue playlist without a schedule doesn't get its turn while a scheduled **General Rotation** playlist plays, so requests wait until that playlist ends
 - A pending request for a song, or an artist, that played too recently waits until the **Request Last Played Threshold** has passed
+
+</details>
+
+<details>
+<summary>Listeners see "This station does not currently accept requests."</summary>
+
+- **Allow Song Requests** is turned off, or the station's AutoDJ is disabled
+- Or no playlist offers requests right now, see [What listeners can request](#what-listeners-can-request)
+	- For example:
+		- between two scheduled shows
+		- during a show whose playlists don't have **Allow Requests from This Playlist** turned on
+		- during a scheduled time with **Block Request Queue While Active**
+		- during a scheduled group whose members all have **Allowed Requests** set to **None**
+		- while **Allowed Requests** set to **None** stops a Request Queue playlist from playing requests
+		- while a scheduled playlist keeps a Request Queue playlist without a schedule from getting its turn
+	- With **Only play requests via Request Queue playlists** turned on, only the playlists' own schedules count, so these examples don't apply
+
+</details>
+
+<details>
+<summary>A track is missing from the request list</summary>
+
+- Only tracks of playlists that offer requests right now are listed, see [What listeners can request](#what-listeners-can-request)
+	- A playlist that only plays through playlist groups is only listed while one of its groups can play it
+		- The group has to be enabled, and within its schedule if it has one
+	- In a scheduled group, a member with **Allowed Requests** set to **None** isn't listed while the group can play
+	- While a scheduled group plays, only playlists that one of its members accepts are listed
+		- With **Playlist Media Only** on every member, playlists outside the group, like your general rotation, aren't listed until the group ends
+	- With **Only play requests via Request Queue playlists** turned on, groups and **Allowed Requests** don't affect the list, only the playlist's own schedule does
+- The list is updated once a minute, so it can lag behind the start or end of a scheduled time
 
 </details>
 
